@@ -6,6 +6,8 @@ const place = /^[A-Za-z][A-Za-z0-9 '\-/.]{1,79}$/;
 
 export const SubmitVerificationValidation = Joi.object({
   id_type: Joi.string().valid(...ID_TYPES).required().label("ID type"),
+  first_name: Joi.string().trim().pattern(/^[A-Za-z][A-Za-z\s'\-]{0,59}$/).allow("").optional().messages({ "string.pattern.base": "First name can only contain letters" }).label("First name"),
+  last_name: Joi.string().trim().pattern(/^[A-Za-z][A-Za-z\s'\-]{0,59}$/).allow("").optional().messages({ "string.pattern.base": "Last name can only contain letters" }).label("Last name"),
   number: Joi.when("id_type", {
     switch: [
       { is: "nin", then: Joi.string().trim().pattern(NIN).required().messages({ "string.pattern.base": "NIN must be 11 digits" }) },

@@ -8,6 +8,12 @@ export class SubmitVerificationDto {
   @ApiProperty({ example: "12345678901", description: "NIN (11 digits), licence no., VIN, or passport no. (A12345678)" })
   number: string;
 
+  @ApiProperty({ required: false, example: "John", description: "Name as on the ID. Defaults to the profile first name." })
+  first_name?: string;
+
+  @ApiProperty({ required: false, example: "Doe", description: "Name as on the ID. Defaults to the profile last name." })
+  last_name?: string;
+
   @ApiProperty({ required: false, example: "Lagos", description: "voters_card only" })
   state?: string;
 

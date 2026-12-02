@@ -28,12 +28,12 @@ export class VerificationService {
     return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z\s'-]/g, " ").split(/[\s'-]+/).filter(Boolean);
   }
 
-  /** Account's first and last name must both appear among the names on the ID. */
-  private nameMatches(user: User, idNames: string[]) {
-    const idTokens = new Set(idNames.flatMap((n) => this.normalize(n)));
-    const first = this.normalize(user.first_name ?? "");
-    const last = this.normalize(user.last_name ?? "");
-    return first.some((t) => idTokens.has(t)) && last.some((t) => idTokens.has(t));
+  /** First and last name must both appear among the given names. */
+  private nameMatches(firstName: string, lastName: string, names: string[]) {
+    const tokens = new Set(names.flatMap((n) => this.normalize(n)));
+    const first = this.normalize(firstName);
+    const last = this.normalize(lastName);
+    return first.some((t) => tokens.has(t)) && last.some((t) => tokens.has(t));
   }
 
   private mask(n: string) {
@@ -77,10 +77,20 @@ export class VerificationService {
     if (!user) throw new BadRequestException("User not found.");
     if (user.identity_status === "verified") throw new ConflictException("Your identity is already verified.");
 
-    const firstName = this.cleanName(user.first_name);
-    const lastName = this.cleanName(user.last_name);
+    // Names as on the ID: from the request, else the profile. New sign-ups
+    // may not have a profile name yet, which is why they can be sent here.
+    const firstName = this.cleanName(dto.first_name) || this.cleanName(user.first_name);
+    const lastName = this.cleanName(dto.last_name) || this.cleanName(user.last_name);
     if (!firstName || !lastName) {
-      throw new BadRequestException("Add your first and last name to your profile before verifying your ID.");
+      throw new BadRequestException("First name and last name are required to verify your ID.");
+    }
+
+    // Where the account already has a name, the ID must be for that person.
+    const profileFirst = this.cleanName(user.first_name);
+    const profileLast = this.cleanName(user.last_name);
+    const hasProfileName = !!profileFirst && !!profileLast;
+    if (hasProfileName && !this.nameMatches(firstName, lastName, [profileFirst, profileLast])) {
+      throw new BadRequestException("The name you entered doesn't match the name on your account.");
     }
 
     const used = await this.countAttempts(userId, new Date(Date.now() - 24 * 3600 * 1000));
@@ -125,7 +135,7 @@ export class VerificationService {
 
     // Sandbox returns one fixed sample person for every input, so a name match
     // is meaningless there; live always enforces it.
-    const matched = result.found && (this.prembly.isSandbox || this.nameMatches(user, result.names));
+    const matched = result.found && (this.prembly.isSandbox || this.nameMatches(firstName, lastName, result.names));
 
     if (!result.found || !matched) {
       const reason = !result.found ? "not_found" : "name_mismatch";
@@ -153,6 +163,8 @@ export class VerificationService {
           })
         );
         await m.update(User, { id: userId }, {
+          // Brand-new account with no name yet: adopt the verified one.
+          ...(hasProfileName ? {} : { first_name: firstName, last_name: lastName }),
           identity_status: "verified",
           identity_verified_type: idType,
           identity_verified_at: new Date(),
