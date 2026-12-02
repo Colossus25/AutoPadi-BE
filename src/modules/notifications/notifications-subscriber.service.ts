@@ -214,6 +214,28 @@ export class NotificationsSubscriberService {
     });
   }
 
+  @OnEvent(NotificationEvent.IDENTITY_VERIFIED)
+  async onIdentityVerified(e: AccountEvent) {
+    await this.notifications.notify({
+      userId: e.userId,
+      tag: "account",
+      title: "Identity verified",
+      body: "Your ID has been verified. A verified badge now shows on your profile.",
+      data: { type: "account" },
+    });
+  }
+
+  @OnEvent(NotificationEvent.IDENTITY_FAILED)
+  async onIdentityFailed(e: AccountEvent) {
+    await this.notifications.notify({
+      userId: e.userId,
+      tag: "account",
+      title: "ID verification unsuccessful",
+      body: "We couldn't verify your ID. Check the details match your ID exactly and try again.",
+      data: { type: "account" },
+    });
+  }
+
   @OnEvent(NotificationEvent.PASSWORD_CHANGED)
   async onPasswordChanged(e: AccountEvent) {
     await this.notifications.notify({

@@ -192,6 +192,7 @@ export class AuthService extends BaseService {
         id_type: user.id_type,
         id_number: user.id_number,
         id_image: user.id_image,
+        identity_status: user.identity_status,
         address: user.address,
         landmark: user.landmark,
         city: user.city,

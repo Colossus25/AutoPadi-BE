@@ -56,6 +56,12 @@ div(x-data="{ open: true }" x-init="$nextTick(() => window.lucide && lucide.crea
               p.text-xs.text-gray-500 Status
               p.text-sm
                 +statusPill(status)
+            div
+              p.text-xs.text-gray-500 ID Verification
+              p.text-sm
+                +statusPill(user.identity_status || 'unverified')
+                if user.identity_status === 'verified'
+                  span.text-xs.text-gray-500.ml-2 #{(user.identity_verified_type || '').replace(/_/g, ' ')} · #{fmtDate(user.identity_verified_at)}
 
         //- Payments
         section

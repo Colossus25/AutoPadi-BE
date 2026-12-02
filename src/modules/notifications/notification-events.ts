@@ -32,6 +32,10 @@ export enum NotificationEvent {
   // Account security
   EMAIL_VERIFIED = "account.email_verified",
   PASSWORD_CHANGED = "account.password_changed",
+
+  // Identity (ID) verification
+  IDENTITY_VERIFIED = "account.identity_verified",
+  IDENTITY_FAILED = "account.identity_failed",
 }
 
 export interface BookingCreatedEvent {

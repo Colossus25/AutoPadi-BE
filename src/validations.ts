@@ -37,6 +37,9 @@ export const ConfigModuleSchema = Joi.object({
   GOOGLE_CLIENT_SECRET: Joi.string().allow(null, "").optional(),
   GOOGLE_CALLBACK_URL: Joi.string().allow(null, "").optional(),
   GOOGLE_MOBILE_REDIRECT: Joi.string().allow(null, "").optional(),
+  // Optional so the app boots without ID verification configured
+  PREMBLY_API_KEY: Joi.string().allow(null, "").optional(),
+  PREMBLY_BASE_URL: Joi.string().allow(null, "").optional(),
   // REDIS_HOST: Joi.string().required(),
   // REDIS_PORT: Joi.string().allow(null, ""),
   // REDIS_PASSWORD: Joi.string().allow(null, ""),

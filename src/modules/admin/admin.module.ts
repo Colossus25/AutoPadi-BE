@@ -19,6 +19,7 @@ import { Payment } from '@/modules/subscriptions/entities/payment.entity';
 import { UserSubscription } from '@/modules/subscriptions/entities/user-subscription.entity';
 import { SubscriptionPlan } from '@/modules/subscriptions/entities/subscription-plan.entity';
 import { Logging } from '@/modules/logging/entities/logging.entity';
+import { IdentityVerification } from '@/modules/verification/entities/identity-verification.entity';
 
 import { AuthViewController } from './controllers/auth.view.controller';
 import { ContentViewController } from './controllers/content.view.controller';
@@ -29,6 +30,7 @@ import { SettingsViewController } from './controllers/settings.view.controller';
 import { StoresViewController } from './controllers/stores.view.controller';
 import { SubscriptionViewController } from './controllers/subscription.view.controller';
 import { UsersViewController } from './controllers/users.view.controller';
+import { VerificationsViewController } from './controllers/verifications.view.controller';
 import { AdminAuthMiddleware } from './middleware/admin-auth.middleware';
 import { AdminCommunicationService } from './services/admin-communication.service';
 import { AdminListingsService } from './services/admin-listings.service';
@@ -37,6 +39,7 @@ import { AdminSettingsService } from './services/admin-settings.service';
 import { AdminStoresService } from './services/admin-stores.service';
 import { AdminSubscriptionService } from './services/admin-subscription.service';
 import { AdminUsersService } from './services/admin-users.service';
+import { AdminVerificationsService } from './services/admin-verifications.service';
 
 /**
  * Server-rendered admin dashboard (Pug + htmx + Alpine).
@@ -67,6 +70,7 @@ import { AdminUsersService } from './services/admin-users.service';
       UserSubscription,
       SubscriptionPlan,
       Logging,
+      IdentityVerification,
       ConversationReport,
       Notification,
       SuperAdmin,
@@ -81,6 +85,7 @@ import { AdminUsersService } from './services/admin-users.service';
     SubscriptionViewController,
     ListingsViewController,
     UsersViewController,
+    VerificationsViewController,
     StoresViewController,
     CommunicationViewController,
     SettingsViewController,
@@ -90,6 +95,7 @@ import { AdminUsersService } from './services/admin-users.service';
     AdminSubscriptionService,
     AdminListingsService,
     AdminUsersService,
+    AdminVerificationsService,
     AdminStoresService,
     AdminCommunicationService,
     AdminSettingsService,
@@ -105,6 +111,7 @@ export class AdminModule implements NestModule {
         SubscriptionViewController,
         ListingsViewController,
         UsersViewController,
+        VerificationsViewController,
         StoresViewController,
         CommunicationViewController,
         SettingsViewController,

@@ -51,6 +51,17 @@ export class User {
   @Column({ type: "text", nullable: true })
   id_image?: string | null;
 
+  // Trust badge. "verified" once a Prembly check passed and the name on the ID
+  // matched this account; "unverified" otherwise. Never required to use the app.
+  @Column({ type: "varchar", default: "unverified" })
+  identity_status: string;
+
+  @Column({ type: "varchar", nullable: true })
+  identity_verified_type?: string | null;
+
+  @Column({ type: "timestamp", nullable: true })
+  identity_verified_at?: Date | null;
+
   @Column({ nullable: true })
   address?: string;
 

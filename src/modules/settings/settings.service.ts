@@ -59,6 +59,18 @@ export class SettingsService {
       throw new BadRequestException("User not found.");
     }
 
+    // A verified badge is only meaningful while the name/ID it was granted for
+    // stays put, so these are locked once verified.
+    if (user.identity_status === "verified") {
+      const differs = (a?: string | null, b?: string | null) => !!a && a.trim().toLowerCase() !== (b ?? "").trim().toLowerCase();
+      if (differs(firstName, user.first_name) || differs(lastName, user.last_name)) {
+        throw new BadRequestException("Your name can't be changed because your identity is verified.");
+      }
+      if (id_type || id_number || files?.id_image?.[0]) {
+        throw new BadRequestException("Your ID details can't be changed because your identity is verified.");
+      }
+    }
+
     const updatableFields: (keyof EditProfileDto)[] = [
       "firstName",
       "lastName",

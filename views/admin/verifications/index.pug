@@ -1,0 +1,95 @@
+extends ../layouts/app
+include ../mixins/ui
+
+block content
+  -
+    function fmtDate(d) { return d ? new Date(d).toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'; }
+    function userName(u) { if (!u) return 'Deleted user'; var n = ((u.first_name || '') + ' ' + (u.last_name || '')).trim(); return n || u.email || ('User #' + u.id); }
+    function naira(n) { return '₦' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function cost(v) { if (v.amount == null) return '—'; var c = (v.currency && v.currency !== 'NGN') ? v.currency + ' ' : '₦'; return c + Number(v.amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function label(s) { return String(s || '').replace(/_/g, ' '); }
+    function buildHref(page) {
+      var qs = ['page=' + page];
+      if (statusFilter) qs.push('status=' + statusFilter);
+      if (idTypeFilter) qs.push('id_type=' + idTypeFilter);
+      return '/admin/verifications?' + qs.join('&');
+    }
+    function filterHref(s, t) {
+      var qs = [];
+      if (s) qs.push('status=' + s);
+      if (t) qs.push('id_type=' + t);
+      return '/admin/verifications' + (qs.length ? '?' + qs.join('&') : '');
+    }
+
+  div
+    .mb-6
+      nav.flex.items-center.gap-2.text-sm.text-gray-500.mb-2
+        a(href="/admin" class="hover:text-gray-700") Dashboard
+        i(data-lucide="chevron-right" class="w-3.5 h-3.5")
+        span.text-gray-900.font-medium ID Verifications
+      h1.text-2xl.font-bold.text-gray-900 ID Verifications
+      p.text-gray-500.mt-1 Every Prembly check, newest first. Use the billable count to cross-check Prembly's invoice.
+
+    .grid.gap-5.mb-6(class="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4")
+      +statCard({ label: 'Billable calls (all time)', value: stats.billable.toLocaleString('en-US'), delta: null, icon: 'receipt' })
+      +statCard({ label: 'Billable calls (this month)', value: stats.billableMonth.toLocaleString('en-US'), delta: null, icon: 'calendar' })
+      +statCard({ label: 'Spend (all time)', value: naira(stats.spend), delta: null, icon: 'wallet' })
+      +statCard({ label: 'Spend (this month)', value: naira(stats.spendMonth), delta: null, icon: 'wallet' })
+
+    .bg-white.rounded-xl.border.border-gray-200.mb-6.text-sm.text-gray-600(class="p-4")
+      span.font-medium.text-gray-900 By ID type:
+      each t in idTypes
+        span.ml-4 #{label(t)}: 
+          strong.text-gray-900= (stats.byType[t] || 0)
+      span.ml-4.text-gray-400 · Provider errors (not billed): #{stats.errors} · Verified: #{stats.verified} · Failed: #{stats.failed}
+
+    include ../partials/flash
+
+    .flex.flex-wrap.items-center.gap-2.mb-2
+      span.text-sm.text-gray-500 Status:
+      a.text-sm.rounded-full.border(class=(!statusFilter ? 'bg-primary-600 text-white border-primary-600 px-3 py-1' : 'border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1') href=filterHref(null, idTypeFilter)) All
+      each s in statuses
+        a.text-sm.rounded-full.border(class=(statusFilter === s ? 'bg-primary-600 text-white border-primary-600 px-3 py-1' : 'border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1') href=filterHref(s, idTypeFilter))= s
+    .flex.flex-wrap.items-center.gap-2.mb-4
+      span.text-sm.text-gray-500 ID type:
+      a.text-sm.rounded-full.border(class=(!idTypeFilter ? 'bg-primary-600 text-white border-primary-600 px-3 py-1' : 'border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1') href=filterHref(statusFilter, null)) All
+      each t in idTypes
+        a.text-sm.rounded-full.border(class=(idTypeFilter === t ? 'bg-primary-600 text-white border-primary-600 px-3 py-1' : 'border-gray-200 text-gray-700 hover:bg-gray-50 px-3 py-1') href=filterHref(statusFilter, t))= label(t)
+
+    if rows.length === 0
+      .bg-white.rounded-xl.border.border-gray-200.flex.flex-col.items-center.text-center.text-gray-400(class="p-12")
+        i(data-lucide="badge-check" class="w-10 h-10 mb-3")
+        p.text-sm No verification attempts match this filter.
+    else
+      .bg-white.rounded-xl.border.border-gray-200.overflow-hidden
+        table.w-full.text-sm
+          thead.bg-gray-50.text-gray-500
+            tr
+              th.text-left.font-medium(class="px-4 py-3") User
+              th.text-left.font-medium(class="px-4 py-3") ID type
+              th.text-left.font-medium(class="px-4 py-3") ID number
+              th.text-left.font-medium(class="px-4 py-3") Result
+              th.text-right.font-medium(class="px-4 py-3") Amount
+              th.text-left.font-medium(class="px-4 py-3") Reason
+              th.text-left.font-medium(class="px-4 py-3") Prembly ref
+              th.text-left.font-medium(class="px-4 py-3") Date
+          tbody.divide-y.divide-gray-100
+            each v in rows
+              tr(class="hover:bg-gray-50")
+                td(class="px-4 py-3")
+                  p.text-gray-900.font-medium= userName(v.user)
+                  if v.user && v.user.email
+                    p.text-xs.text-gray-500= v.user.email
+                td.text-gray-700(class="px-4 py-3")= label(v.id_type)
+                td.text-xs.text-gray-500.font-mono(class="px-4 py-3")= v.id_number_masked
+                td(class="px-4 py-3")
+                  +statusPill(v.status === 'verified' ? 'success' : (v.status === 'failed' ? 'failed' : 'pending'), v.status)
+                td.text-right.text-gray-900.font-medium(class="px-4 py-3")
+                  = cost(v)
+                  if v.was_charged === false
+                    span.block.text-xs.text-gray-400.font-normal not charged
+                td.text-gray-700(class="px-4 py-3")= label(v.failure_reason) || '—'
+                td.text-xs.text-gray-500.font-mono(class="px-4 py-3")= v.provider_reference || '—'
+                td.text-gray-700(class="px-4 py-3")= fmtDate(v.created_at)
+
+    +pagination(pagination, buildHref)

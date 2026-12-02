@@ -31,6 +31,11 @@ export const appConfig = {
   // App deep link the backend redirects to (with ?token=) after Google sign-in.
   GOOGLE_MOBILE_REDIRECT: process.env.GOOGLE_MOBILE_REDIRECT,
 
+  // Prembly (IdentityPass) ID verification. Sandbox keys start with
+  // "test_sk_", live keys with "live_sk_"; the host is the same for both.
+  PREMBLY_API_KEY: process.env.PREMBLY_API_KEY,
+  PREMBLY_BASE_URL: process.env.PREMBLY_BASE_URL || "https://api.prembly.com",
+
   COOKIE_SECRET: process.env.COOKIE_SECRET,
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN,
   FILE_UPLOAD_PATH: process.env.FILE_UPLOAD_PATH,

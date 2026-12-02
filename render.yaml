@@ -87,6 +87,10 @@ services:
       - key: BREVO_API_KEY
         sync: false
 
+      # Prembly ID verification. test_sk_… = sandbox, live_sk_… = production.
+      - key: PREMBLY_API_KEY
+        sync: false
+
       - key: MAIL_HOST
         sync: false
       - key: MAIL_PORT

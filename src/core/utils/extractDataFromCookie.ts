@@ -59,6 +59,7 @@ export function extractUserForCookie(user: any) {
       phone: user.phone,
       id_type: user.id_type,
       id_number: user.id_number,
+      identity_status: user.identity_status,
       address: user.address,
       landmark: user.landmark,
       city: user.city,
