@@ -26,7 +26,7 @@ export class DashboardController {
         const banners = await this.bannerService.getAllBanners();
         return res.status(HttpStatus.OK).json({
             success: true,
-            data: banners,
+            data: banners.map(({ created_by: _createdBy, ...banner }) => banner),
         });
     }
 

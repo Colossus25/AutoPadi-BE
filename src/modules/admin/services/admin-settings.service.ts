@@ -66,10 +66,10 @@ export class AdminSettingsService {
     if (!next || next.length < 8) {
       throw new BadRequestException('New password must be at least 8 characters.');
     }
-    const admin = await this.admins.findOne({ where: { id } });
+    const admin = await this.admins.findOne({ where: { id }, select: { id: true, password: true } });
     if (!admin) throw new NotFoundException('Profile not found');
 
-    const ok = await bcrypt.compare(current, admin.password);
+    const ok = await bcrypt.compare(current, admin.password ?? '');
     if (!ok) throw new NotAcceptableException('Current password is incorrect.');
 
     admin.password = await bcrypt.hash(next, 10);

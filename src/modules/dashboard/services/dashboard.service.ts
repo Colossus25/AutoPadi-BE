@@ -415,22 +415,24 @@ export class DashboardService {
     }
 
     async getAllProductAttributes() {
-      return await this.productAttributeRepository.find({ order: { attribute_type: 'ASC', value: 'ASC' } });
+      return await this.productAttributeRepository.find({ loadEagerRelations: false, order: { attribute_type: 'ASC', value: 'ASC' } });
     }
 
     async getProductAttributesByType(attribute_type: string) {
       return await this.productAttributeRepository.find({
+        loadEagerRelations: false,
         where: { attribute_type: attribute_type as any },
         order: { value: 'ASC' },
       });
     }
 
     async getAllServiceAttributes() {
-      return await this.serviceAttributeRepository.find({ order: { attribute_type: 'ASC', value: 'ASC' } });
+      return await this.serviceAttributeRepository.find({ loadEagerRelations: false, order: { attribute_type: 'ASC', value: 'ASC' } });
     }
 
     async getServiceAttributesByType(attribute_type: string) {
       return await this.serviceAttributeRepository.find({
+        loadEagerRelations: false,
         where: { attribute_type: attribute_type as any },
         order: { value: 'ASC' },
       });

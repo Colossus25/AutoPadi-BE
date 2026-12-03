@@ -153,8 +153,10 @@ export class ContentViewController {
   }
 
   @Post('product-attributes')
+  @UseInterceptors(FileInterceptor('logo'))
   async productAttrs_create(
     @Body() body: { attribute_type?: string; value?: string },
+    @UploadedFile() file: Express.Multer.File | undefined,
     @Req() req: AdminReq,
     @Res() res: Response,
   ) {
@@ -162,8 +164,9 @@ export class ContentViewController {
       const t = body.attribute_type;
       if (!isProductAttrType(t)) throw new BadRequestException('Invalid attribute type.');
       if (!body.value?.trim()) throw new BadRequestException('Value is required.');
+      const logo = await this.uploadLogo(file);
       await this.productAttrs.createProductAttribute(
-        { attribute_type: t, value: body.value.trim() },
+        { attribute_type: t, value: body.value.trim(), ...(logo ? { logo } : {}) },
         req.user!,
       );
       return redirectWithFlash(res, '/admin/content/product-attributes', 'success', 'Attribute added.');
@@ -173,9 +176,11 @@ export class ContentViewController {
   }
 
   @Post('product-attributes/:id/update')
+  @UseInterceptors(FileInterceptor('logo'))
   async productAttrs_update(
     @Param('id', ParseIntPipe) id: number,
     @Body() body: { attribute_type?: string; value?: string },
+    @UploadedFile() file: Express.Multer.File | undefined,
     @Req() req: AdminReq,
     @Res() res: Response,
   ) {
@@ -183,9 +188,10 @@ export class ContentViewController {
       const t = body.attribute_type;
       if (!isProductAttrType(t)) throw new BadRequestException('Invalid attribute type.');
       if (!body.value?.trim()) throw new BadRequestException('Value is required.');
+      const logo = await this.uploadLogo(file); // no new file keeps the current logo
       await this.productAttrs.updateProductAttribute(
         id,
-        { attribute_type: t, value: body.value.trim() },
+        { attribute_type: t, value: body.value.trim(), ...(logo ? { logo } : {}) },
         req.user!,
       );
       return redirectWithFlash(res, '/admin/content/product-attributes', 'success', 'Attribute updated.');
@@ -283,6 +289,11 @@ export class ContentViewController {
   }
 
   // ---------- Helpers --------------------------------------------------
+
+  private async uploadLogo(file: Express.Multer.File | undefined) {
+    if (file && !file.mimetype?.startsWith('image/')) throw new BadRequestException('Logo must be an image.');
+    return this.uploadOrNull(file);
+  }
 
   private async uploadOrNull(file: Express.Multer.File | undefined): Promise<string | null> {
     if (!file) return null;

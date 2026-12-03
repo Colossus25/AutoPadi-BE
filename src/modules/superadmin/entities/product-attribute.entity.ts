@@ -12,6 +12,10 @@ export class ProductAttribute {
   @Column()
   value: string;
 
+  // Image URL, mainly used for "make" (brand logo).
+  @Column({ type: 'varchar', nullable: true })
+  logo?: string | null;
+
   @ManyToOne(() => SuperAdmin, { eager: true })
   @JoinColumn({ name: 'created_by' })
   created_by: SuperAdmin;

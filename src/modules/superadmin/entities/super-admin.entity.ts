@@ -17,8 +17,9 @@ export class SuperAdmin {
     @Column({ unique: true})
     email: string
 
-    @Column( { nullable: true})
-    password: string
+    // Never loaded unless a query asks for it, so it can't leak through relations.
+    @Column({ nullable: true, select: false })
+    password?: string
 
     @ManyToMany(() => SuperRoles)
     @JoinTable({ name: "super_admin_roles"})

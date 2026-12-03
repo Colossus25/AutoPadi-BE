@@ -6,4 +6,7 @@ export class CreateProductAttributeDto {
 
   @ApiProperty({ example: 'Toyota', required: true })
   value: string;
+
+  @ApiProperty({ example: 'https://res.cloudinary.com/demo/image/upload/toyota.png', required: false })
+  logo?: string | null;
 }

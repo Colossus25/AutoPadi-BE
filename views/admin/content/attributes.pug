@@ -43,6 +43,8 @@ block content
           thead.bg-gray-50.text-gray-500
             tr
               th.text-left.font-medium(class="px-4 py-3") Type
+              if tab === 'product-attributes'
+                th.text-left.font-medium(class="px-4 py-3") Logo
               th.text-left.font-medium(class="px-4 py-3") Value
               th.text-left.font-medium(class="px-4 py-3") Added
               th.text-right.font-medium(class="px-4 py-3") Actions
@@ -51,6 +53,12 @@ block content
               tr(class="hover:bg-gray-50")
                 td.text-gray-700(class="px-4 py-3")
                   span.inline-flex.items-center.rounded-full.bg-primary-50.text-primary-600.font-medium(class="px-2.5 py-0.5 text-xs")= item.attribute_type.replace(/_/g, ' ')
+                if tab === 'product-attributes'
+                  td(class="px-4 py-3")
+                    if item.logo
+                      img.object-contain(src=item.logo alt=`${item.value} logo` loading="lazy" class="w-8 h-8")
+                    else
+                      span.text-gray-400 —
                 td.text-gray-900.font-medium(class="px-4 py-3")= item.value
                 td.text-gray-500(class="px-4 py-3")= new Date(item.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
                 td.text-right(class="px-4 py-3")
@@ -63,14 +71,16 @@ block content
 
     //- Create modal
     +modalShell('createOpen', `Add ${tabLabel}`, 'Add a new dropdown value for listings.')
-      form(method="POST" action=formAction class="space-y-4")
+      form(method="POST" action=formAction class="space-y-4" enctype=(tab === 'product-attributes' ? 'multipart/form-data' : undefined))
         +typeSelect('attribute_type', null)
         +textField('Value', 'value', '', 'e.g. Toyota')
+        if tab === 'product-attributes'
+          +logoField('Logo (optional)')
         +modalActions('createOpen', 'Create')
 
     //- Edit modal
     +modalShell('editOpen', `Edit ${tabLabel}`, 'Update the attribute.')
-      form(method="POST" class="space-y-4" ":action"=`\`${formAction}/\${editing.id}/update\``)
+      form(method="POST" class="space-y-4" enctype=(tab === 'product-attributes' ? 'multipart/form-data' : undefined) ":action"=`\`${formAction}/\${editing.id}/update\``)
         div
           label.block.text-sm.font-medium.text-gray-700.mb-1 Type
           select.w-full.py-2.bg-gray-50.border.border-gray-200.rounded-lg.text-sm(class="px-3 focus:outline-none focus:ring-2 focus:ring-primary-500" name="attribute_type" "x-model"="editing.attribute_type")
@@ -79,6 +89,8 @@ block content
         div
           label.block.text-sm.font-medium.text-gray-700.mb-1 Value
           input.w-full.py-2.bg-gray-50.border.border-gray-200.rounded-lg.text-sm(class="px-3 focus:outline-none focus:ring-2 focus:ring-primary-500" type="text" name="value" "x-model"="editing.value")
+        if tab === 'product-attributes'
+          +logoField('Replace logo (leave empty to keep current)')
         +modalActions('editOpen', 'Save Changes')
 
     //- Delete confirm modal
@@ -108,6 +120,11 @@ mixin textField(label, name, value, placeholder)
   div
     label.block.text-sm.font-medium.text-gray-700.mb-1(for=name)= label
     input.w-full.py-2.bg-gray-50.border.border-gray-200.rounded-lg.text-sm(class="px-3 focus:outline-none focus:ring-2 focus:ring-primary-500" id=name type="text" name=name value=value placeholder=placeholder required)
+
+mixin logoField(label)
+  div
+    label.block.text-sm.font-medium.text-gray-700.mb-1= label
+    input.w-full.text-sm.text-gray-600(type="file" name="logo" accept="image/*")
 
 mixin typeSelect(name, selected)
   div

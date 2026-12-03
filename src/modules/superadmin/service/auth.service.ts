@@ -82,6 +82,7 @@ export class SuperadminService {
             super_role: [role],
         });
         const result = await this.superAdminRepository.save(superAdmin);
+        delete result.password;
 
         return result
     }
@@ -96,7 +97,11 @@ export class SuperadminService {
             throw new NotAcceptableException("Invalid credentials");
         }
 
-        const verified = await verifyHash(superLoginDto.password, superAdmin.password);
+        const credentials = await this.superAdminRepository.findOne({
+            where: { id: superAdmin.id },
+            select: { id: true, password: true },
+        });
+        const verified = await verifyHash(superLoginDto.password, credentials?.password);
         if (!verified) {
             throw new NotAcceptableException("Incorrect password, please try again");
         }
@@ -150,6 +155,7 @@ export class SuperadminService {
         })
 
         const result = await this.superAdminRepository.save(superAdmin)
+        delete result.password
 
         return result
     }
