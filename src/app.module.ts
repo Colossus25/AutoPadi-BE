@@ -33,6 +33,7 @@ import { SubscriptionsModule } from "./modules/subscriptions/subscriptions.modul
 import { AnalyticsModule } from "./modules/analytics/analytics.module";
 import { AdminModule } from "./modules/admin/admin.module";
 import { VerificationModule } from "./modules/verification/verification.module";
+import { AppVersionModule } from "./modules/app-version/app-version.module";
 
 @Module({
   imports: [
@@ -78,6 +79,7 @@ import { VerificationModule } from "./modules/verification/verification.module";
     NotificationsModule,
     AdminModule,
     VerificationModule,
+    AppVersionModule,
   ],
   providers: [JwtService, { provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

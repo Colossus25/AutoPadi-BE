@@ -21,6 +21,9 @@ import { SubscriptionPlan } from '@/modules/subscriptions/entities/subscription-
 import { Logging } from '@/modules/logging/entities/logging.entity';
 import { IdentityVerification } from '@/modules/verification/entities/identity-verification.entity';
 
+import { AppVersionModule } from '@/modules/app-version/app-version.module';
+
+import { AppVersionsViewController } from './controllers/app-versions.view.controller';
 import { AuthViewController } from './controllers/auth.view.controller';
 import { ContentViewController } from './controllers/content.view.controller';
 import { DashboardViewController } from './controllers/dashboard.view.controller';
@@ -61,6 +64,7 @@ import { AdminVerificationsService } from './services/admin-verifications.servic
     ServiceProviderModule,
     AuthModule,
     NotificationsModule,
+    AppVersionModule,
     TypeOrmModule.forFeature([
       User,
       Store,
@@ -89,6 +93,7 @@ import { AdminVerificationsService } from './services/admin-verifications.servic
     StoresViewController,
     CommunicationViewController,
     SettingsViewController,
+    AppVersionsViewController,
   ],
   providers: [
     AdminOverviewService,
@@ -115,6 +120,7 @@ export class AdminModule implements NestModule {
         StoresViewController,
         CommunicationViewController,
         SettingsViewController,
+        AppVersionsViewController,
       );
   }
 }
